@@ -342,22 +342,28 @@ function attachResultHandlers(container) {
 	      const data = await res.json();
 	      if (!data || !data.categories) { menu.innerHTML = '<li class="dropdown-item text-muted">No categories</li>'; return; }
 	      menu.innerHTML = '';
-	      data.categories.forEach(cat => {
-	        const li = document.createElement('li');
-	        const a = document.createElement('a');
-	        a.className = 'dropdown-item';
-	        a.href = '#';
-	        a.textContent = cat.strCategory;
-	        a.setAttribute('data-category', cat.strCategory);
-	        a.addEventListener('click', (e) => {
-	          e.preventDefault();
-	          performCategorySearch(cat.strCategory);
-	          // update toggle label slightly for user feedback (keeps caret)
-	          if (toggleBtn) toggleBtn.textContent = cat.strCategory;
-	        });
-	        li.appendChild(a);
-	        menu.appendChild(li);
-	      });
+				// Exclude pork and beef categories from the dropdown
+				data.categories
+					.filter(cat => {
+						const name = (cat.strCategory || '').toLowerCase();
+						return name !== 'pork' && name !== 'beef';
+					})
+					.forEach(cat => {
+						const li = document.createElement('li');
+						const a = document.createElement('a');
+						a.className = 'dropdown-item';
+						a.href = '#';
+						a.textContent = cat.strCategory;
+						a.setAttribute('data-category', cat.strCategory);
+						a.addEventListener('click', (e) => {
+							e.preventDefault();
+							performCategorySearch(cat.strCategory);
+							// update toggle label slightly for user feedback (keeps caret)
+							if (toggleBtn) toggleBtn.textContent = cat.strCategory;
+						});
+						li.appendChild(a);
+						menu.appendChild(li);
+					});
 	    } catch (err) {
 	      console.error('Failed to load categories', err);
 	      menu.innerHTML = '<li class="dropdown-item text-muted">Error loading categories</li>';
